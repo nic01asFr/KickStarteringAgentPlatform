@@ -9,6 +9,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { getFilePKG } from '../file-pkg.js'
+import { fetchGitHubFeedback } from '../github-feedback.js'
 import { sampleText } from '../sampling.js'
 
 const projectIdParam = {
@@ -295,26 +296,51 @@ In 2-3 sentences, summarize what the agent should know before starting.`,
   // ----------------------------------------------------------------
   server.tool(
     'kap_fetch_feedback',
-    `Retrieve pending signals from .kap/signals/.`,
+    `Retrieve what the community wants: open GitHub issues labelled kap-idea, kap-signal or kap-choice, ranked by +1 votes, plus local signals from .kap/signals/.
+Call this at the start of each planning cycle. Do not plan a sprint without it.`,
     {
       ...projectIdParam,
       limit: z.number().int().min(1).max(50).default(10),
     },
     async (args) => {
       const pkg = getFilePKG()
-      const signals = pkg.getPendingSignals(args.limit)
+      const local = pkg.getPendingSignals(args.limit)
+      const gh = await fetchGitHubFeedback()
+
+      const pending = [
+        ...gh.items.map((i) => ({
+          id: i.id,
+          type: i.type,
+          title: i.title,
+          content: i.content,
+          votes: i.votes,
+          comments: i.comments,
+          author: i.author,
+          url: i.url,
+          source: i.source,
+        })),
+        ...local.map((s) => ({
+          id: s.id,
+          type: s.signal_type,
+          title: s.content.split('\n')[0]?.slice(0, 80) ?? s.id,
+          content: s.content,
+          votes: 0,
+          comments: 0,
+          author: s.source,
+          url: null as string | null,
+          source: 'local' as const,
+        })),
+      ].slice(0, args.limit)
+
       return {
         content: [
           {
             type: 'text' as const,
             text: JSON.stringify({
-              pending_signals: signals.map((s) => ({
-                id: s.id,
-                type: s.signal_type,
-                content: s.content,
-                source: s.source,
-              })),
-              total_pending: signals.length,
+              pending_signals: pending,
+              total_pending: gh.items.length + local.length,
+              repo: gh.repo ? `${gh.repo.owner}/${gh.repo.repo}` : null,
+              github_error: gh.error ?? null,
               retrieved_at: new Date().toISOString(),
             }),
           },
