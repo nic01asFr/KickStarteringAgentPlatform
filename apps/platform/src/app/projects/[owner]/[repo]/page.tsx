@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { JsonLd } from '@/components/JsonLd'
+import { SITE_URL } from '@/lib/site'
 import { UpdateFeed } from './UpdateFeed'
 import {
   getProject,
@@ -22,6 +25,21 @@ export async function generateStaticParams(): Promise<Array<{ owner: string; rep
     /* fall through */
   }
   return [{ owner: 'nic01asFr', repo: 'KickStarteringAgentPlatform' }]
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { owner, repo } = await params
+  const project = await getProject(owner, repo)
+  if (!project) return {}
+  const base = `${SITE_URL}/projects/${owner}/${repo}`
+  return {
+    title: `${project.name} — built in public`,
+    description: project.pitch || `${project.name}, built in public with BigStarter.`,
+    alternates: {
+      canonical: `${base}/`,
+      types: { 'text/markdown': `${base}/index.md`, 'application/json': `${base}/index.json` },
+    },
+  }
 }
 
 function StatCard({ label, value }: { label: string; value: number }) {
@@ -53,6 +71,18 @@ export default async function ProjectPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareSourceCode',
+          name: project.name,
+          description: project.pitch,
+          codeRepository: `https://github.com/${owner}/${repo}`,
+          url: `${SITE_URL}/projects/${owner}/${repo}/`,
+          keywords: project.tags.join(', '),
+          dateModified: project.updatedAt,
+        }}
+      />
       <header className="mb-10">
         <p className="mb-2 text-sm font-medium uppercase tracking-widest text-indigo-400">
           Project
