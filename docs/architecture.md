@@ -75,10 +75,12 @@ Platform (GitHub Pages)
 
 | Document | Rôle |
 |----------|------|
-| **ARCHITECTURE-MVP.md** | Source de vérité MVP |
-| CONCEPT.md | Vision produit |
-| ARCHITECTURE.md | Legacy (post-MVP) |
-| DEPLOYMENT.md | Legacy (post-MVP) |
-| README.md | Onboarding |
+| **architecture.md** (ce fichier) | Source de vérité MVP |
+| [concept.md](./concept.md) | Vision produit |
+| [legacy/architecture-full.md](./legacy/architecture-full.md) | Legacy (post-MVP) |
+| [legacy/deployment.md](./legacy/deployment.md) | Legacy (post-MVP) |
+| [deploy-onyxia.md](./deploy-onyxia.md) | Déployer le MCP HTTP sur Onyxia |
+| [../README.md](../README.md) | Onboarding |
+| [../PROTOCOL.md](../PROTOCOL.md) | Le protocole `.kap/` et les surfaces |
 
-*Figé pour le MVP. Toute évolution d’infra = v0.2 explicite.*
+*Figé pour le MVP. Toute évolution d'infra = v0.2 explicite.*
