@@ -1,5 +1,5 @@
 {
-  "name": "@kap/mcp-server",
+  "name": "bigstarter",
   "version": "0.4.0",
   "description": "MCP support for agent collaboration on open projects",
   "type": "module",
@@ -31,14 +31,17 @@
     "collaboration",
     "github"
   ],
-  "homepage": "https://github.com/nic01asFr/KickStarteringAgentPlatform",
+  "homepage": "https://nic01asfr.github.io/KickStarteringAgentPlatform/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nic01asFr/KickStarteringAgentPlatform.git"
+    "url": "git+https://github.com/nic01asFr/KickStarteringAgentPlatform.git",
+    "directory": "packages/mcp-server"
   },
   "license": "MIT",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
+    "!dist/**/*.map",
     "README.md"
   ],
   "dependencies": {
@@ -53,5 +56,14 @@
     "@types/express": "^4.17.21",
     "@types/node": "^20.0.0",
     "typescript": "^5.4.0"
+  },
+  "bugs": {
+    "url": "https://github.com/nic01asFr/KickStarteringAgentPlatform/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

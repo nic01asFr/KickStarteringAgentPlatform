@@ -25,7 +25,7 @@ BigStarter (also called KAP): the Kickstarter for vibe coding. A project built b
 ```bash
 npm install
 npm run typecheck                                   # all workspaces
-npm run build -w @kap/mcp-server                    # tsc, then copies the plugin's skills and brief module into dist/
+npm run build -w bigstarter                         # tsc, then copies the plugin's skills and brief module into dist/
 npm run build -w @kap/platform                      # static export; set NEXT_PUBLIC_GITHUB_TOKEN to avoid GitHub rate limits
 node --test plugins/bigstarter/scripts/hook.test.mjs
 claude plugin validate ./plugins/bigstarter         # and: claude plugin validate .   (the marketplace)
@@ -42,9 +42,10 @@ claude plugin validate ./plugins/bigstarter         # and: claude plugin validat
 ## Things that have bitten before
 
 - The `kap-mcp` Docker image bundles `packages/mcp-server/src` with esbuild after deleting the Kuzu modules (see its Dockerfile). Do not import `local-pkg` from shared modules, and do not rely on `import.meta.url` there.
+- `npm ci` needs `package-lock.json` in step with the manifests; run `npm install --package-lock-only --ignore-scripts` after changing dependencies.
 - An expired `GITHUB_TOKEN` makes even public GitHub reads return 401. Code that only reads public data should retry without the token.
 - GitHub disables scheduled workflows after 60 days without a commit; the site then stops rebuilding.
-- The MCP package is published on npm as `bigstarter` but named `@kap/mcp-server` in `package.json`: one package, two names, until a release settles it.
+- The MCP package is `bigstarter` on npm and in `package.json`. It is published by `.github/workflows/npm-publish.yml` through npm trusted publishing (OIDC): no token exists, and a release needs a version bump first.
 
 ## Machine-facing surfaces
 

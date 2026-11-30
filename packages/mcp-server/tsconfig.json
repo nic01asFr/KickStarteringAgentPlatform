@@ -5,7 +5,10 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo",
     "module": "NodeNext",
-    "moduleResolution": "NodeNext"
+    "moduleResolution": "NodeNext",
+    "exactOptionalPropertyTypes": false
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

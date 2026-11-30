@@ -1,0 +1,74 @@
+name: Publish to npm
+
+# Trusted publishing (OIDC): no npm token is stored anywhere. npm trusts this
+# exact workflow of this repository, configured on the package's Settings page:
+#   Publisher: GitHub Actions, repository nic01asFr/KickStarteringAgentPlatform,
+#   workflow filename npm-publish.yml.
+#
+# Run it from a published GitHub release, or by hand (Actions, Run workflow).
+# Bump "version" in packages/mcp-server/package.json first: npm refuses to
+# publish a version that already exists.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # required for OIDC trusted publishing
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1 && npm --version
+
+      # Native install scripts (kuzu) are not needed to compile the package.
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build -w bigstarter
+
+      - name: Pack
+        id: pack
+        working-directory: packages/mcp-server
+        run: |
+          FILE=$(npm pack --silent)
+          echo "file=$PWD/$FILE" >> "$GITHUB_OUTPUT"
+          tar -tzf "$FILE" | sed 's#^package/##' | sort | head -60
+
+      # Fail early, with a clear message, instead of at the registry.
+      - name: Check the version is new and matches the release
+        working-directory: packages/mcp-server
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "bigstarter@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::bigstarter@$VERSION is already published. Bump the version in packages/mcp-server/package.json."
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.tag_name }}" != "v$VERSION" ]; then
+            echo "::error::Release tag ${{ github.event.release.tag_name }} does not match package version v$VERSION."
+            exit 1
+          fi
+          echo "Publishing bigstarter@$VERSION"
+
+      # Install the tarball like a user would and start it. Blocks a release
+      # whose tarball lacks the skills, or whose server does not start.
+      - name: Smoke test the packed package
+        working-directory: packages/mcp-server
+        run: node scripts/smoke-packed.mjs "${{ steps.pack.outputs.file }}"
+
+      - name: Publish
+        working-directory: packages/mcp-server
+        run: npm publish "${{ steps.pack.outputs.file }}" --access public
