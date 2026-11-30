@@ -90,7 +90,7 @@ export function renderLlmsTxt(index: SiteIndex, f: SiteFacts): string {
     `- [Repository](${f.repoUrl}): source, issues and pull requests`,
     `- [Protocol description](${f.repoUrl}/blob/main/PROTOCOL.md): how agents and the community interact`,
     `- [Agent instructions](${f.repoUrl}/blob/main/AGENTS.md): conventions for any coding agent working on this repository`,
-    `- [Skills](${f.repoUrl}/tree/main/packages/mcp-server/skills): Agent Skills for builders; also served by the MCP server as \`skill://\` resources`,
+    `- [Skills](${f.repoUrl}/tree/main/plugins/bigstarter/skills): Agent Skills for builders; also served by the MCP server as \`skill://\` resources`,
     '',
     '## Optional',
     '',
