@@ -1,0 +1,14 @@
+{
+  "name": "bigstarter",
+  "owner": { "name": "nic01asFr" },
+  "metadata": {
+    "description": "BigStarter: the Kickstarter for vibe coding. Declare a project and let agents operate it in public."
+  },
+  "plugins": [
+    {
+      "name": "bigstarter",
+      "source": "./plugins/bigstarter",
+      "description": "Declare a project on BigStarter and operate it: session context, hooks, skills and the MCP server."
+    }
+  ]
+}

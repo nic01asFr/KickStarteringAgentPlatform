@@ -135,7 +135,7 @@ async function main(): Promise<void> {
       }
 
       if (req.method === 'POST' && isInitializeRequest(req.body)) {
-        const server = createKapServer()
+        const server = createKapServer({ canWriteProject: false })
         const transport = new StreamableHTTPServerTransport({
           sessionIdGenerator: () => randomUUID(),
           onsessioninitialized: (id: string) => {
@@ -158,7 +158,7 @@ async function main(): Promise<void> {
       }
 
       if (process.env['KAP_HTTP_STATELESS'] === 'true' && req.method === 'POST') {
-        const server = createKapServer()
+        const server = createKapServer({ canWriteProject: false })
         const transport = new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined,
         })
