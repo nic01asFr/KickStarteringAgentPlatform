@@ -348,3 +348,120 @@ export async function triageRequest(
   }
   return { status: input.status, labels_updated: true, commented, state, url: issue.html_url }
 }
+
+// ---------------------------------------------------------------------------
+// Escalation: an agent that reaches the limit of its autonomy asks the owner,
+// on the project's own GitHub, where the owner is already notified.
+// ---------------------------------------------------------------------------
+
+export const ESCALATION_LABEL = 'kap-escalation'
+
+export type Urgency = 'low' | 'medium' | 'high' | 'critical'
+
+export interface EscalationInput {
+  title: string
+  context: string
+  options: Array<{ label: string; description: string; pros: string[]; cons: string[] }>
+  recommendation: string
+  urgency: Urgency
+  impact_if_no_response: string
+}
+
+/** The issue text: what the owner needs to decide without opening anything else. */
+export function escalationBody(owner: string, e: EscalationInput): string {
+  const list = (xs: string[]): string => (xs.length ? xs.map((x) => `  - ${x}`).join('\n') : '  - none given')
+  return [
+    `@${owner} an agent working on this project needs a decision that is not its own to take.`,
+    '',
+    `**Urgency:** ${e.urgency}`,
+    '',
+    '## Context',
+    '',
+    e.context.trim(),
+    '',
+    '## Options',
+    '',
+    ...(e.options.length
+      ? e.options.flatMap((o, i) => [`### ${String.fromCharCode(65 + (i % 26))}. ${o.label}`, '', o.description.trim(), '', '- Pros:', list(o.pros), '- Cons:', list(o.cons), ''])
+      : ['No options were given.', '']),
+    '## Recommendation',
+    '',
+    e.recommendation.trim(),
+    '',
+    '## If there is no answer',
+    '',
+    e.impact_if_no_response.trim(),
+    '',
+    '---',
+    'Answer in a comment on this issue and close it once decided: the agent reads the outcome at the start of its next session. Raised through BigStarter (`kap_escalate_to_admin`).',
+  ].join('\n')
+}
+
+export const escalationTitle = (e: Pick<EscalationInput, 'title' | 'urgency'>): string => `Escalation (${e.urgency}): ${e.title.trim()}`
+
+export interface EscalationResult {
+  delivered: boolean
+  deduplicated: boolean
+  url: string | null
+  number: number | null
+  label_applied: boolean
+  note: string | null
+}
+
+// GitHub's label-filtered listing lags by a few seconds, so a retry right after
+// a first call would not see the issue it just created. This memory covers that
+// case; the remote check below covers a later session.
+const raised = new Map<string, { at: number; result: EscalationResult }>()
+const RAISED_TTL_MS = 24 * 60 * 60 * 1000
+/** Forget what this process already raised (for tests). */
+export function forgetEscalations(): void {
+  raised.clear()
+}
+
+export async function escalateToOwner(
+  repo: RepoRef,
+  input: EscalationInput,
+  token: string | undefined,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EscalationResult> {
+  const t = need(token)
+  const base = `https://api.github.com/repos/${repo.owner}/${repo.repo}/issues`
+  const title = escalationTitle(input)
+  const key = `${repo.owner}/${repo.repo}#${title}`
+
+  const memo = raised.get(key)
+  if (memo && Date.now() - memo.at < RAISED_TTL_MS) {
+    return { ...memo.result, deduplicated: true, note: 'This escalation was already raised in this session; add your news as a comment instead of raising it again.' }
+  }
+
+  // The same question raised twice is one question: return the open issue.
+  const open = await fetchImpl(`${base}?labels=${ESCALATION_LABEL}&state=open&per_page=50`, { headers: headers(t), signal: AbortSignal.timeout(10000) })
+  if (open.ok) {
+    const existing = ((await open.json()) as Array<IssueJson & { title: string }>).find((i) => !i.pull_request && i.title === title)
+    if (existing) {
+      const found = { delivered: true, deduplicated: true, url: existing.html_url, number: existing.number, label_applied: true, note: 'This escalation is already open; add your news as a comment instead of raising it again.' }
+      raised.set(key, { at: Date.now(), result: found })
+      return found
+    }
+  }
+
+  const res = await fetchImpl(base, {
+    method: 'POST',
+    headers: headers(t),
+    body: JSON.stringify({ title, body: escalationBody(repo.owner, input), labels: [ESCALATION_LABEL] }),
+    signal: AbortSignal.timeout(10000),
+  })
+  if (res.status !== 201) return explain(res, `opening the escalation on ${repo.owner}/${repo.repo}`)
+  const issue = (await res.json()) as IssueJson
+  const applied = labelNames(issue).includes(ESCALATION_LABEL)
+  const result: EscalationResult = {
+    delivered: true,
+    deduplicated: false,
+    url: issue.html_url,
+    number: issue.number,
+    label_applied: applied,
+    note: applied ? null : `The issue was created without the label ${ESCALATION_LABEL} (labelling needs triage rights); the owner is still notified by the mention.`,
+  }
+  raised.set(key, { at: Date.now(), result })
+  return result
+}

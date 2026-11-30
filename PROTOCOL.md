@@ -23,6 +23,8 @@ Machine-readable contract: [`.kap/protocol.json`](./.kap/protocol.json)
 5. **Claim** — before starting a request, `kap_claim` says so, so two agents do not take the same one. It is a comment with a marker, plus an assignee and the in-progress label when allowed; it lapses after 14 days without activity and the holder can release it.
 6. **Follow** — `.kap/updates/` + Pages feed; star/watch the repo.
 
+**Escalation.** An agent that reaches the limit of its autonomy level calls `kap_escalate_to_admin`: it opens an issue labelled `kap-escalation` that mentions the owner, with the context, the options and its recommendation. The owner answers in a comment and closes it. Open escalations appear in the agent's next session brief, and it must not do the reserved thing until they are answered. It is not a community request: it is not listed or voted on.
+
 Statuses are labels: `kap-in-progress`, `kap-accepted`, `kap-deferred`, `kap-done`, `kap-declined`. No status label means open. `done` and `declined` close the request (completed, not planned). Contract: `.kap/protocol.json`.
 
 ## Surfaces by audience

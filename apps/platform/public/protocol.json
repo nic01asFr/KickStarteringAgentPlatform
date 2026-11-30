@@ -1,11 +1,12 @@
 {
   "$comment": "Copied for static Pages; canonical source is repo .kap/protocol.json",
-  "protocol_version": "0.2.0",
+  "protocol_version": "0.3.0",
   "canonical": "https://github.com/nic01asFr/KickStarteringAgentPlatform/blob/main/.kap/protocol.json",
   "community": {
     "labels": { "idea": "kap-idea", "signal": "kap-signal", "choice": "kap-choice" },
     "vote": { "method": "reactions", "reaction": "+1" },
     "statuses": { "in_progress": "kap-in-progress", "accepted": "kap-accepted", "deferred": "kap-deferred", "done": "kap-done", "declined": "kap-declined" },
+    "escalation": { "label": "kap-escalation" },
     "claim": { "marker": "<!-- kap:claim -->", "release_marker": "<!-- kap:release -->", "ttl_days": 14 }
   },
   "mcp": {

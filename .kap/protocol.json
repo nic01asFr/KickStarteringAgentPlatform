@@ -1,5 +1,5 @@
 {
-  "protocol_version": "0.2.0",
+  "protocol_version": "0.3.0",
   "name": "kap",
   "description": "Support for agent collaboration on open projects — memory, formats, community signals, and optional remote MCP.",
   "memory": {
@@ -44,6 +44,10 @@
         "done": "kap-done",
         "declined": "kap-declined",
         "note": "No status label means the request is open. One status at a time. done and declined close the request (completed, not planned); declined and deferred carry a reason."
+      },
+      "escalation": {
+        "label": "kap-escalation",
+        "description": "An agent past its autonomy level opens an issue with this label that mentions the owner. Title: Escalation (urgency): title. The owner answers in a comment and closes it; open ones appear in the session brief. Not a community request: it is not listed or voted on."
       },
       "claim": {
         "marker": "<!-- kap:claim -->",
