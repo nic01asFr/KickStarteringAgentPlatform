@@ -13,6 +13,24 @@ import { join } from 'node:path'
 export const FEEDBACK_LABELS = ['kap-idea', 'kap-signal', 'kap-choice'] as const
 export type FeedbackLabel = (typeof FEEDBACK_LABELS)[number]
 
+/** Status of a request, as a label. No status label means the request is open and unclaimed. */
+export const STATUS_LABELS = {
+  in_progress: 'kap-in-progress',
+  accepted: 'kap-accepted',
+  deferred: 'kap-deferred',
+  done: 'kap-done',
+  declined: 'kap-declined',
+} as const
+export type RequestStatus = keyof typeof STATUS_LABELS | 'open'
+
+/** The status carried by a set of labels; when several are present the most active one wins. */
+export function statusOf(names: string[]): RequestStatus {
+  for (const [status, label] of Object.entries(STATUS_LABELS)) {
+    if (names.includes(label)) return status as RequestStatus
+  }
+  return 'open'
+}
+
 export interface GitHubIssue {
   number: number
   title: string
@@ -23,6 +41,7 @@ export interface GitHubIssue {
   state: string
   pull_request?: unknown
   user?: { login: string } | null
+  assignees?: Array<{ login: string }>
   labels: Array<{ name: string } | string>
   reactions?: { '+1'?: number; '-1'?: number }
 }
@@ -35,6 +54,8 @@ export interface FeedbackItem {
   votes: number
   comments: number
   author: string
+  status: RequestStatus
+  assignees: string[]
   url: string
   created_at: string
   source: 'github'
@@ -106,6 +127,8 @@ export function rankIssues(issues: GitHubIssue[]): FeedbackItem[] {
       votes: issue.reactions?.['+1'] ?? 0,
       comments: issue.comments,
       author: issue.user?.login ?? 'unknown',
+      status: statusOf(issue.labels.map((l) => (typeof l === 'string' ? l : l.name))),
+      assignees: (issue.assignees ?? []).map((a) => a.login),
       url: issue.html_url,
       created_at: issue.created_at,
       source: 'github',

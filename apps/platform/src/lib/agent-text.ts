@@ -18,6 +18,8 @@ export interface IndexDecision {
 export interface IndexSignal {
   number: number
   type: string
+  status: string
+  assignees: string[]
   title: string
   votes: number
   url: string
@@ -137,7 +139,7 @@ export function renderProjectMarkdown(p: IndexProject, f: SiteFacts, base = 1): 
   out.push(h(1, 'Open community requests'), '')
   if (p.signals.length === 0) out.push('None yet.', '')
   for (const s of p.signals) {
-    out.push(`- [${s.type}] ${s.title} (${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}): ${s.url}`)
+    out.push(`- [${[s.type, s.status !== 'open' ? s.status.replace('_', ' ') : '', s.assignees.length ? `by ${s.assignees.map((a) => '@' + a).join(', ')}` : ''].filter(Boolean).join(', ')}] ${s.title} (${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}): ${s.url}`)
   }
   if (p.signals.length > 0) out.push('')
   out.push(

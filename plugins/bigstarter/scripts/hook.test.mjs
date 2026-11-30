@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { commandReminder, fetchFeedback, findProjectRoot, guardWrite, rankIssues, readProject, renderBrief } from './brief-core.mjs'
+import { commandReminder, fetchFeedback, statusOf, findProjectRoot, guardWrite, rankIssues, readProject, renderBrief } from './brief-core.mjs'
 import { decide } from './hook.mjs'
 
 function project(level = 1, extra = {}) {
@@ -96,4 +96,19 @@ test('hook decide: shapes match the Claude Code hook contract, fail open elsewhe
   assert.equal(await decide('session-start', { cwd: mkdtempSync(join(tmpdir(), 'plain-')) }), '', 'undeclared project: silent')
   assert.equal(await decide('unknown-event', { cwd: root }), '')
   assert.equal(await decide('pre-tool-use', { cwd: root, tool_input: {} }), '')
+})
+
+test('statuses and claims: read from labels and assignees, shown in the brief, with a pointer to kap_claim', () => {
+  assert.equal(statusOf(['kap-idea']), 'open')
+  assert.equal(statusOf(['kap-idea', 'kap-accepted']), 'accepted')
+  assert.equal(statusOf(['kap-idea', 'kap-accepted', 'kap-in-progress']), 'in_progress', 'the most active status wins')
+  const ranked = rankIssues([
+    issue(1, ['kap-idea', 'kap-in-progress'], 3, '2026-01-01', { assignees: [{ login: 'ann' }] }),
+    issue(2, ['kap-signal'], 1, '2026-01-02'),
+  ])
+  assert.deepEqual(ranked.map((r) => [r.status, r.assignees]), [['in_progress', ['ann']], ['open', []]])
+  const text = renderBrief(readProject(project(1)), { items: ranked })
+  assert.match(text, /\[kap-idea, in progress, by @ann\] T1 \(3 votes\)/)
+  assert.match(text, /\[kap-signal\] T2 \(1 vote\)/)
+  assert.match(text, /kap_claim/)
 })

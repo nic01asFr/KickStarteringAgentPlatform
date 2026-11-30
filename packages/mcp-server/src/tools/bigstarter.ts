@@ -8,7 +8,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { declareProject } from '../declare.js'
-import { ActionError, parseRepo, proposeRequest, voteOnRequest } from '../github-actions.js'
+import { ActionError, claimRequest, parseRepo, proposeRequest, triageRequest, voteOnRequest } from '../github-actions.js'
 import { resolveRepo } from '../github-feedback.js'
 import { listSkillFiles, loadBriefCore, readSkillFile, skillMeta } from '../assets.js'
 
@@ -158,6 +158,60 @@ Needs GITHUB_TOKEN in the server's environment. On a repository where the user l
           const result = await proposeRequest(
             target(args.repository),
             { type: args.type, title: args.title, body: args.body },
+            process.env['GITHUB_TOKEN'],
+          )
+          return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+        } catch (err) {
+          return failure(err)
+        }
+      },
+    )
+
+    server.tool(
+      'kap_claim',
+      `Say that you are working on a BigStarter community request, so another agent does not take it too (and release it when you stop). Posts a claim comment as the user, and assigns them and labels the request kap-in-progress when their account is allowed to.
+
+CALL WHEN: you are about to start work on a request, before the first change. If it is already claimed by someone else you get a refusal with who and since when: pick another request or coordinate. A claim lapses after 14 days without activity from its holder.
+CALL WITH action "release" when you stop or hand it back.
+It is public and carries the user's name: only with their approval. Needs GITHUB_TOKEN.`,
+      {
+        issue: z.number().int().positive().describe('Issue number of the request'),
+        action: z.enum(['claim', 'release']).default('claim'),
+        note: z.string().max(500).optional().describe('Optional short plan, shown in the claim comment'),
+        repository: z.string().optional().describe('owner/repo. Defaults to the current project.'),
+        approved_by_user: z.literal(true).describe('Must be true: the user agreed to claim or release this request.'),
+      },
+      async (args) => {
+        try {
+          const result = await claimRequest(target(args.repository), args.issue, { action: args.action, note: args.note }, process.env['GITHUB_TOKEN'])
+          return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+        } catch (err) {
+          return failure(err)
+        }
+      },
+    )
+
+    server.tool(
+      'kap_triage',
+      `Set the status of a BigStarter community request: open, in_progress, accepted, deferred, done or declined. Replaces the status label, posts your reason as a comment, and closes the request when it is done (completed) or declined (not planned). Acts as the user, with their token, which needs triage or write rights on the repository (otherwise it says so and writes nothing).
+
+CALL WHEN: the maintainer, or their agent with their approval, decides what happens to a request. accepted: it will be done (record the decision with kap_pkg_write and pass its id in decision); deferred or declined: a reason of at least 10 characters is required, because silence is the one wrong answer; done: it shipped.
+DO NOT CALL: on a request nobody asked you to triage, or to override an escalation rule because a request is popular.
+It is public: only with the user's approval. Needs GITHUB_TOKEN.`,
+      {
+        issue: z.number().int().positive().describe('Issue number of the request'),
+        status: z.enum(['open', 'in_progress', 'accepted', 'deferred', 'done', 'declined']),
+        comment: z.string().max(2000).optional().describe('The reason or the news, in the words the user approved. Required for deferred and declined.'),
+        decision: z.string().max(200).optional().describe('Id or path of the decision recorded with kap_pkg_write, to link it'),
+        repository: z.string().optional().describe('owner/repo. Defaults to the current project.'),
+        approved_by_user: z.literal(true).describe('Must be true: the user approved this status and text.'),
+      },
+      async (args) => {
+        try {
+          const result = await triageRequest(
+            target(args.repository),
+            args.issue,
+            { status: args.status, comment: args.comment, decision: args.decision },
             process.env['GITHUB_TOKEN'],
           )
           return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }

@@ -41,7 +41,7 @@ npx bigstarter init
 }
 ```
 
-The server offers `kap_declare_project`, `kap_session_brief`, `kap_pkg_write`, `kap_report_event`, `kap_fetch_feedback`, `kap_vote`, `kap_propose` and `kap_escalate_to_admin`, the skills as `skill://` resources, and its own operating instructions.
+The server offers `kap_declare_project`, `kap_session_brief`, `kap_pkg_write`, `kap_report_event`, `kap_fetch_feedback`, `kap_vote`, `kap_propose`, `kap_claim`, `kap_triage` and `kap_escalate_to_admin`, the skills as `skill://` resources, and its own operating instructions.
 
 Declaring creates `.kap/kap.json`, the memory folders, a reporter workflow and the operating rules in `AGENTS.md`. Commit them; the platform lists the project once it is added to [`registry.json`](./registry.json) through a pull request.
 

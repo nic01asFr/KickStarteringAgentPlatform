@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { TYPE_LABEL, proposalUrl, toRequests } from '@/lib/feedback'
+import { STATUS_TEXT, TYPE_LABEL, proposalUrl, toRequests } from '@/lib/feedback'
 import type { CommunityRequest, RawIssue } from '@/lib/feedback'
 
 /**
@@ -93,6 +93,12 @@ export function CommunityRequests({ owner, repo, initial }: { owner: string; rep
                 <span className="mr-2 rounded-full border border-gray-700 px-2 py-0.5 text-xs text-gray-400">
                   {TYPE_LABEL[r.type]}
                 </span>
+                {r.status !== 'open' && (
+                  <span className="mr-2 rounded-full border border-indigo-500/40 px-2 py-0.5 text-xs text-indigo-300">
+                    {STATUS_TEXT[r.status]}
+                    {r.assignees.length > 0 && ` · ${r.assignees.map((a) => '@' + a).join(', ')}`}
+                  </span>
+                )}
                 <a
                   href={r.url}
                   target="_blank"

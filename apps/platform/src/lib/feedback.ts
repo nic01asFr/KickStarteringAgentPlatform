@@ -8,6 +8,7 @@ export const FEEDBACK_LABELS = ['kap-idea', 'kap-signal', 'kap-choice'] as const
 export type FeedbackType = (typeof FEEDBACK_LABELS)[number]
 
 export interface RawIssue {
+  assignees?: Array<{ login: string }>
   number: number
   title: string
   html_url: string
@@ -18,9 +19,29 @@ export interface RawIssue {
   reactions?: { '+1'?: number }
 }
 
+export type RequestStatus = 'open' | 'in_progress' | 'accepted' | 'deferred' | 'done' | 'declined'
+
+const STATUS_LABELS: Array<[Exclude<RequestStatus, 'open'>, string]> = [
+  ['in_progress', 'kap-in-progress'],
+  ['accepted', 'kap-accepted'],
+  ['deferred', 'kap-deferred'],
+  ['done', 'kap-done'],
+  ['declined', 'kap-declined'],
+]
+
+export const STATUS_TEXT: Record<Exclude<RequestStatus, 'open'>, string> = {
+  in_progress: 'In progress',
+  accepted: 'Accepted',
+  deferred: 'Deferred',
+  done: 'Done',
+  declined: 'Declined',
+}
+
 export interface CommunityRequest {
   number: number
   type: FeedbackType
+  status: RequestStatus
+  assignees: string[]
   title: string
   votes: number
   url: string
@@ -42,6 +63,8 @@ export function toRequests(issues: RawIssue[]): CommunityRequest[] {
       number: issue.number,
       type,
       title: issue.title,
+      status: STATUS_LABELS.find(([, label]) => names.includes(label))?.[0] ?? 'open',
+      assignees: (issue.assignees ?? []).map((a) => a.login),
       votes: issue.reactions?.['+1'] ?? 0,
       url: issue.html_url,
       created_at: issue.created_at,
