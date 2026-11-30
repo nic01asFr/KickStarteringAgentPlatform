@@ -9,7 +9,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { getFilePKG } from '../file-pkg.js'
-import { fetchGitHubFeedback } from '../github-feedback.js'
+import { ActionError, escalateToOwner } from '../github-actions.js'
+import { fetchGitHubFeedback, resolveRepo } from '../github-feedback.js'
 import { sampleText } from '../sampling.js'
 
 const projectIdParam = {
@@ -390,7 +391,11 @@ Call this at the start of each planning cycle. Do not plan a sprint without it.`
   // ----------------------------------------------------------------
   server.tool(
     'kap_escalate_to_admin',
-    `Escalate a decision that exceeds autonomy. Stored under .kap/signals/ and printed to stderr.`,
+    `Escalate a decision that exceeds your autonomy: opens an issue labelled kap-escalation on the project's GitHub, which notifies the owner (needs GITHUB_TOKEN), and keeps a copy under .kap/signals/. The owner answers in a comment and closes it; the outcome shows in the session brief.
+
+CALL WHEN: you reach the limit of your autonomy level (architecture, authentication, payments, migrations, production, a spend, a pivot), with the context, two or three options and YOUR recommendation. A question without a recommendation is not an escalation.
+THEN: do not do the reserved thing until the owner has answered. Carry on with work that does not depend on it.
+The issue is public: no secrets, no private data. The same title raised twice returns the open issue.`,
     {
       ...projectIdParam,
       title: z.string(),
@@ -415,6 +420,21 @@ Call this at the start of each planning cycle. Do not plan a sprint without it.`
         source: 'agent',
       })
 
+      // Deliver it where the owner is notified. A failure here must not lose the escalation: the local copy stands.
+      let delivery: { delivered: boolean; url: string | null; number: number | null; deduplicated: boolean; note: string | null } = {
+        delivered: false, url: null, number: null, deduplicated: false, note: null,
+      }
+      let deliveryError: string | null = null
+      const repo = resolveRepo()
+      if (!repo) deliveryError = 'No GitHub repository resolved (set GITHUB_OWNER/GITHUB_REPO or .kap/kap.json owner and repo).'
+      else {
+        try {
+          delivery = await escalateToOwner(repo, args, process.env['GITHUB_TOKEN'])
+        } catch (err) {
+          deliveryError = err instanceof ActionError ? err.message : `Delivery failed: ${(err as Error).message}`
+        }
+      }
+
       process.stderr.write(`\n⚠️  KAP ESCALATION [${args.urgency.toUpperCase()}] — ${args.title}\n`)
       process.stderr.write(`Context: ${args.context}\n`)
       process.stderr.write(`Recommendation: ${args.recommendation}\n\n`)
@@ -425,9 +445,16 @@ Call this at the start of each planning cycle. Do not plan a sprint without it.`
             type: 'text' as const,
             text: JSON.stringify({
               escalation_id: written.id,
-              path: written.path,
+              local_path: written.path,
               urgency: args.urgency,
-              message: 'Escalation written to .kap/signals/ and surfaced on stderr.',
+              delivered: delivery.delivered,
+              url: delivery.url,
+              deduplicated: delivery.deduplicated,
+              note: delivery.note,
+              delivery_error: deliveryError,
+              message: delivery.delivered
+                ? 'The owner is notified through the GitHub issue. Do not do the reserved thing until they answer there.'
+                : 'NOT delivered: the escalation is only in .kap/signals/ and on stderr, so nobody has been told. Tell the user directly, and say why (delivery_error).',
             }),
           },
         ],

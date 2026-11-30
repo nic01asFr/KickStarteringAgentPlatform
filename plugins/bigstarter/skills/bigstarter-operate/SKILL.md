@@ -13,7 +13,7 @@ The project is followed in public. What you record here is what the community re
 2. **Work.** Follow the autonomy rules below. Record decisions as they are made, not at the end.
 3. **After a milestone.** Publish an update with `kap_report_event`.
 4. **Before planning more work.** Call `kap_fetch_feedback`. The community's ranked requests may change the priority.
-5. **When out of bounds.** Escalate with `kap_escalate_to_admin`: context, options, and your recommendation.
+5. **When out of bounds.** Escalate with `kap_escalate_to_admin`: context, options, and your recommendation. It opens a GitHub issue that notifies the owner; the answer comes back as a comment and shows in your next brief. Until then, do not do the reserved thing, and carry on with work that does not depend on it. If the result says `delivered: false`, nobody has been told: tell the user yourself.
 
 ## Autonomy, level 1 (the default)
 

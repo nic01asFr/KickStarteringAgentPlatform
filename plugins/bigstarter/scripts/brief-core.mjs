@@ -161,6 +161,23 @@ export async function fetchFeedback(repo, { token, fetchImpl = fetch, timeoutMs 
   }
 }
 
+/** Open escalations of this project (label kap-escalation), newest first. Never throws. */
+export async function fetchEscalations(repo, { token, fetchImpl = fetch, timeoutMs = 4000 } = {}) {
+  if (!repo) return []
+  const url = `https://api.github.com/repos/${repo.owner}/${repo.repo}/issues?labels=kap-escalation&state=open&per_page=20`
+  const base = { Accept: 'application/vnd.github+json', 'User-Agent': 'bigstarter' }
+  try {
+    let res = await fetchImpl(url, { headers: token ? { ...base, Authorization: `Bearer ${token}` } : base, signal: AbortSignal.timeout(timeoutMs) })
+    if (res.status === 401 && token) res = await fetchImpl(url, { headers: base, signal: AbortSignal.timeout(timeoutMs) })
+    if (!res.ok) return []
+    return (await res.json())
+      .filter((i) => !i.pull_request)
+      .map((i) => ({ title: i.title, url: i.html_url, comments: i.comments ?? 0, created_at: i.created_at }))
+  } catch {
+    return []
+  }
+}
+
 const rulesLine = (level) => LEVELS[level] ?? LEVELS[1]
 
 /** The brief: compact markdown an agent reads before it plans. */
@@ -183,6 +200,16 @@ export function renderBrief(project, feedback) {
       [f.type, f.status && f.status !== 'open' ? f.status.replace('_', ' ') : '', f.assignees?.length ? `by ${f.assignees.map((a) => '@' + a).join(', ')}` : ''].filter(Boolean).join(', ')
     out.push(...feedback.items.slice(0, 5).map((f) => `- [${tag(f)}] ${f.title} (${f.votes} ${f.votes === 1 ? 'vote' : 'votes'}) ${f.url}`))
     out.push('  (a request marked in progress is taken: claim one with kap_claim before starting, or pick another)')
+  }
+
+  if (feedback.escalations?.length) {
+    out.push('', '## Your escalations waiting for the owner')
+    out.push(
+      ...feedback.escalations.map(
+        (e) => `- ${e.title} (${e.comments ? `${e.comments} ${e.comments === 1 ? 'reply' : 'replies'}: read it` : 'no answer yet'}) ${e.url}`,
+      ),
+    )
+    out.push('  (do not do the reserved thing until the owner has answered; carry on with work that does not depend on it)')
   }
 
   out.push(
@@ -234,6 +261,9 @@ export async function buildBrief(startDir, { token = process.env.GITHUB_TOKEN, f
   const root = findProjectRoot(startDir)
   if (!root) return null
   const project = readProject(root)
-  const feedback = await fetchFeedback(resolveRepo(root, project), { token, ...(fetchImpl ? { fetchImpl } : {}) })
+  const repo = resolveRepo(root, project)
+  const opts = { token, ...(fetchImpl ? { fetchImpl } : {}) }
+  const [feedback, escalations] = await Promise.all([fetchFeedback(repo, opts), fetchEscalations(repo, opts)])
+  feedback.escalations = escalations
   return { root, project, feedback, text: renderBrief(project, feedback) }
 }

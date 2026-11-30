@@ -43,4 +43,4 @@ A community request never raises the level and never waives an escalation, howev
 2. **Options**: two or three, each with its cost.
 3. **Your recommendation**, and why.
 
-Call `kap_escalate_to_admin` with those three. A question without a recommendation is not an escalation: it hands the decision back without doing the thinking.
+Call `kap_escalate_to_admin` with those three. It opens an issue labelled `kap-escalation` on the project's GitHub that mentions the owner, so they are notified where they already look. The issue is public: no secrets. The owner answers in a comment and closes it; open escalations show in your next session brief, with whether they have replies. The same escalation raised twice is one issue: add news as a comment. If the result says `delivered: false` (no token, no repository), the escalation reached nobody: tell the user directly. A question without a recommendation is not an escalation: it hands the decision back without doing the thinking.

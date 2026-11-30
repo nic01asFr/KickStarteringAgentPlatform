@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { commandReminder, fetchFeedback, statusOf, findProjectRoot, guardWrite, rankIssues, readProject, renderBrief } from './brief-core.mjs'
+import { commandReminder, fetchEscalations, fetchFeedback, statusOf, findProjectRoot, guardWrite, rankIssues, readProject, renderBrief } from './brief-core.mjs'
 import { decide } from './hook.mjs'
 
 function project(level = 1, extra = {}) {
@@ -111,4 +111,26 @@ test('statuses and claims: read from labels and assignees, shown in the brief, w
   assert.match(text, /\[kap-idea, in progress, by @ann\] T1 \(3 votes\)/)
   assert.match(text, /\[kap-signal\] T2 \(1 vote\)/)
   assert.match(text, /kap_claim/)
+})
+
+test('escalations: open ones are read and shown in the brief; none, or a failure, shows nothing', async () => {
+  const list = [
+    { title: 'Escalation (high): Switch to Redis?', html_url: 'https://github.com/o/r/issues/12', comments: 0, created_at: 'd' },
+    { title: 'Escalation (low): Rename the module', html_url: 'https://github.com/o/r/issues/13', comments: 2, created_at: 'd', },
+    { title: 'a pull request', html_url: 'p', comments: 0, created_at: 'd', pull_request: {} },
+  ]
+  const calls = []
+  const ok = async (url, init) => { calls.push({ url, auth: Boolean(init.headers.Authorization) }); return { ok: true, status: 200, json: async () => list } }
+  const esc = await fetchEscalations({ owner: 'o', repo: 'r' }, { token: 't', fetchImpl: ok })
+  assert.equal(esc.length, 2); assert.match(calls[0].url, /labels=kap-escalation&state=open/)
+  const text = renderBrief(readProject(project(1)), { items: [], escalations: esc })
+  assert.match(text, /## Your escalations waiting for the owner/)
+  assert.match(text, /Switch to Redis\? \(no answer yet\) https:\/\/github.com\/o\/r\/issues\/12/)
+  assert.match(text, /Rename the module \(2 replies: read it\)/)
+  assert.match(text, /do not do the reserved thing until the owner has answered/)
+  assert.ok(!renderBrief(readProject(project(1)), { items: [], escalations: [] }).includes('escalations waiting'))
+  assert.deepEqual(await fetchEscalations({ owner: 'o', repo: 'r' }, { fetchImpl: async () => { throw new Error('boom') } }), [])
+  assert.deepEqual(await fetchEscalations(null), [])
+  const expired = async (u, init) => (init.headers.Authorization ? { ok: false, status: 401 } : { ok: true, status: 200, json: async () => list })
+  assert.equal((await fetchEscalations({ owner: 'o', repo: 'r' }, { token: 'bad', fetchImpl: expired })).length, 2, 'an expired token falls back to anonymous')
 })
