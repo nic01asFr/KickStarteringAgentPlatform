@@ -40,7 +40,7 @@ async function buildProject(owner: string, repo: string, base: Awaited<ReturnTyp
     repo_url: `https://github.com/${owner}/${repo}`,
     updates: updates.map((u) => ({ id: u.id, title: u.title, summary: u.summary, date: u.date })),
     decisions: decisions.map((d) => ({ title: d.title, domain: d.domain, confidence: d.confidence })),
-    signals: signals.map((s) => ({ number: s.number, type: s.type, title: s.title, votes: s.votes, url: s.url })),
+    signals: signals.map((s) => ({ number: s.number, type: s.type, status: s.status, assignees: s.assignees, title: s.title, votes: s.votes, url: s.url })),
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "protocol_version": "0.1.0",
+  "protocol_version": "0.2.0",
   "name": "kap",
   "description": "Support for agent collaboration on open projects — memory, formats, community signals, and optional remote MCP.",
   "memory": {
@@ -36,6 +36,20 @@
         "method": "reactions",
         "reaction": "+1",
         "description": "Users and agents count +1 reactions as votes under standard GitHub conditions."
+      },
+      "statuses": {
+        "in_progress": "kap-in-progress",
+        "accepted": "kap-accepted",
+        "deferred": "kap-deferred",
+        "done": "kap-done",
+        "declined": "kap-declined",
+        "note": "No status label means the request is open. One status at a time. done and declined close the request (completed, not planned); declined and deferred carry a reason."
+      },
+      "claim": {
+        "marker": "<!-- kap:claim -->",
+        "release_marker": "<!-- kap:release -->",
+        "ttl_days": 14,
+        "description": "A claim is a comment carrying the marker, plus an assignee and kap-in-progress when the account may set them. It is advisory and lapses after 14 days without activity from its holder; only the holder releases it. Call the claim tool before starting: a comment-only claim does not show in the request list."
       }
     },
     "promotion": {

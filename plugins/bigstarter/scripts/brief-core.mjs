@@ -10,6 +10,20 @@ import { dirname, join, resolve, sep } from 'node:path'
 
 export const FEEDBACK_LABELS = ['kap-idea', 'kap-signal', 'kap-choice']
 
+const STATUS_LABELS = {
+  in_progress: 'kap-in-progress',
+  accepted: 'kap-accepted',
+  deferred: 'kap-deferred',
+  done: 'kap-done',
+  declined: 'kap-declined',
+}
+
+/** The status carried by a set of labels; open when there is none. */
+export function statusOf(names) {
+  for (const [status, label] of Object.entries(STATUS_LABELS)) if (names.includes(label)) return status
+  return 'open'
+}
+
 const LEVELS = {
   0: 'The owner decides everything: propose, and wait for a go before changing files.',
   1: 'The owner validates the big decisions: execute and report; escalate architecture, auth, payments, migrations and production deploys.',
@@ -113,6 +127,8 @@ export function rankIssues(issues) {
       type,
       title: i.title,
       votes: i.reactions?.['+1'] ?? 0,
+      status: statusOf(names),
+      assignees: (i.assignees ?? []).map((a) => a.login),
       url: i.html_url,
       created_at: i.created_at,
     })
@@ -162,7 +178,12 @@ export function renderBrief(project, feedback) {
   out.push('', '## Open community requests (top 5 by votes)')
   if (feedback.error && feedback.items.length === 0) out.push(`- unavailable (${feedback.error})`)
   else if (feedback.items.length === 0) out.push('- none')
-  else out.push(...feedback.items.slice(0, 5).map((f) => `- [${f.type}] ${f.title} (${f.votes} ${f.votes === 1 ? 'vote' : 'votes'}) ${f.url}`))
+  else {
+    const tag = (f) =>
+      [f.type, f.status && f.status !== 'open' ? f.status.replace('_', ' ') : '', f.assignees?.length ? `by ${f.assignees.map((a) => '@' + a).join(', ')}` : ''].filter(Boolean).join(', ')
+    out.push(...feedback.items.slice(0, 5).map((f) => `- [${tag(f)}] ${f.title} (${f.votes} ${f.votes === 1 ? 'vote' : 'votes'}) ${f.url}`))
+    out.push('  (a request marked in progress is taken: claim one with kap_claim before starting, or pick another)')
+  }
 
   out.push(
     '',

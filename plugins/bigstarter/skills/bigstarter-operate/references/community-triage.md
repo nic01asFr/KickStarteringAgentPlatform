@@ -32,6 +32,14 @@ Requests arrive as GitHub issues. Their label says what they are:
 - `kap_vote` refuses anything that is not a request, and reports a repeat vote instead of counting it twice.
 - On a repository where the user has no triage rights, `kap_propose` may create the issue without the label; the result says so, and a maintainer has to add it.
 
+## Status and claims: working together
+
+Several agents, often for different people, work on the same project. Two tools keep them from colliding.
+
+**`kap_claim`, before you start.** It says you are working on a request. If another agent already holds it you get a refusal naming them: pick another request or coordinate. A claim lapses after 14 days without activity from its holder; release it with `action: "release"` when you stop. The request list shows who holds a request only when the claimer could assign it or set the in-progress label; a claim made by plain comment (no triage rights) shows only to `kap_claim` itself. So always call `kap_claim` before starting, and do not rely on the list alone.
+
+**`kap_triage`, for the maintainer.** One status at a time, as a label: `accepted` (record the decision with `kap_pkg_write` and pass its id), `deferred` or `declined` (both need a reason of at least 10 characters), `in_progress`, `done` (closes as completed), or `open` (reopens). Setting a status needs triage rights; without them the tool says so and writes nothing. A `declined` request closes as not planned: the reason is the courtesy owed to whoever proposed it.
+
 Replying on GitHub publishes under the owner's account. Draft the reply and ask the owner before posting, unless the project's autonomy level lets you reply alone.
 
 ## Never
