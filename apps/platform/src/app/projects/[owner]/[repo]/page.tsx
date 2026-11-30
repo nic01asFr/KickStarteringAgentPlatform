@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { CommunityRequests } from '@/components/CommunityRequests'
 import { JsonLd } from '@/components/JsonLd'
 import { SITE_URL } from '@/lib/site'
 import { UpdateFeed } from './UpdateFeed'
@@ -118,36 +119,11 @@ export default async function ProjectPage({ params }: PageProps) {
         <div className="grid grid-cols-3 gap-4">
           <StatCard label="Updates published" value={updates.length} />
           <StatCard label="Decisions recorded" value={decisions.length} />
-          <StatCard label="Community signals" value={signals.length} />
+          <StatCard label="Community requests" value={signals.length} />
         </div>
       </section>
 
-      {signals.length > 0 && (
-        <section className="mb-10">
-          <h2 className="mb-4 text-lg font-semibold text-gray-200">Community signals</h2>
-          <ul className="space-y-3">
-            {signals.map((signal) => (
-              <li
-                key={signal.url}
-                className="flex items-center justify-between rounded-lg border border-gray-700 bg-gray-900 px-4 py-3"
-              >
-                <a
-                  href={signal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-gray-200 hover:text-indigo-300"
-                >
-                  {signal.title}
-                </a>
-                <span className="flex shrink-0 items-center gap-1 text-xs text-indigo-400">
-                  <span>+1</span>
-                  <span className="font-bold">{signal.votes}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <CommunityRequests owner={owner} repo={repo} initial={signals} />
 
       <section className="mb-10">
         <a
