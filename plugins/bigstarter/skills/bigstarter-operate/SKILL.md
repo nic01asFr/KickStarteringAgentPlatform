@@ -33,7 +33,7 @@ Call it for a shipped feature, a milestone, a significant test result or a deplo
 
 ## Community requests
 
-Requests are GitHub issues labelled `kap-idea`, `kap-signal` or `kap-choice`, voted with a +1 reaction. `kap_fetch_feedback` returns them ranked. How to triage and answer them: `references/community-triage.md`. The short rule: a request with real support that fits the project becomes a recorded decision or a planned task; one you decline gets a reason, never silence.
+Requests are GitHub issues labelled `kap-idea`, `kap-signal` or `kap-choice`, voted with a +1 reaction. `kap_fetch_feedback` returns them ranked. How to triage and answer them: `references/community-triage.md`. To support or propose something for the user, use `kap_vote` and `kap_propose`, only after their approval. The short rule: a request with real support that fits the project becomes a recorded decision or a planned task; one you decline gets a reason, never silence.
 
 ## Do not
 

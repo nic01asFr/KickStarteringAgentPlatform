@@ -8,6 +8,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { declareProject } from '../declare.js'
+import { ActionError, parseRepo, proposeRequest, voteOnRequest } from '../github-actions.js'
+import { resolveRepo } from '../github-feedback.js'
 import { listSkillFiles, loadBriefCore, readSkillFile, skillMeta } from '../assets.js'
 
 const NO_ASSETS =
@@ -96,6 +98,71 @@ AFTER: commit the files. Do not push or register without the owner's explicit ye
             content: [{ type: 'text' as const, text: `Could not declare the project: ${(err as Error).message}` }],
             isError: true,
           }
+        }
+      },
+    )
+
+    // ----------------------------------------------------------------
+    // kap_vote and kap_propose: act as the user, with the user's own token.
+    // stdio only (the token is the user's, from this process' environment).
+    // ----------------------------------------------------------------
+    const target = (repository: string | undefined) => {
+      if (repository) return parseRepo(repository)
+      const r = resolveRepo()
+      if (!r) throw new ActionError('No repository resolved. Pass repository as owner/repo, or run in a declared project.')
+      return r
+    }
+    const failure = (err: unknown) => ({
+      content: [{ type: 'text' as const, text: err instanceof ActionError ? err.message : `Failed: ${(err as Error).message}` }],
+      isError: true,
+    })
+
+    server.tool(
+      'kap_vote',
+      `Vote (+1 reaction) on a BigStarter community request, as the user, with the user's own GitHub token.
+
+CALL WHEN: the user asked you to support a request, or agreed when you suggested it. A vote is public and carries the user's name: never vote on your own initiative.
+DO NOT CALL: for an issue that is not a request (it must carry kap-idea, kap-signal or kap-choice; others are refused), or to vote several times (one vote per person; a second call reports it).
+Find the number with kap_fetch_feedback. Needs GITHUB_TOKEN in the server's environment.`,
+      {
+        issue: z.number().int().positive().describe('Issue number of the request'),
+        repository: z.string().optional().describe('owner/repo. Defaults to the current project.'),
+        approved_by_user: z.literal(true).describe('Must be true: the user asked for, or agreed to, this vote.'),
+      },
+      async (args) => {
+        try {
+          const result = await voteOnRequest(target(args.repository), args.issue, process.env['GITHUB_TOKEN'])
+          return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+        } catch (err) {
+          return failure(err)
+        }
+      },
+    )
+
+    server.tool(
+      'kap_propose',
+      `Propose an idea, report a signal or open a choice on a BigStarter project: creates a GitHub issue labelled kap-idea, kap-signal or kap-choice, as the user, with the user's own GitHub token.
+
+CALL WHEN: the user wants to propose something to a project. Show them the title and text first. It is public and carries the user's name.
+DO NOT CALL: on your own initiative, or for something already requested (check kap_fetch_feedback and vote instead).
+Needs GITHUB_TOKEN in the server's environment. On a repository where the user lacks triage rights the label may not be applied; the result says so.`,
+      {
+        title: z.string().min(5).max(120).describe('Short, specific title'),
+        body: z.string().min(10).max(4000).describe('What and why, in the words the user approved'),
+        type: z.enum(['kap-idea', 'kap-signal', 'kap-choice']).default('kap-idea').describe('idea: something new; signal: a need or problem observed; choice: a decision put to a vote (maintainers)'),
+        repository: z.string().optional().describe('owner/repo. Defaults to the current project.'),
+        approved_by_user: z.literal(true).describe('Must be true: the user approved this text.'),
+      },
+      async (args) => {
+        try {
+          const result = await proposeRequest(
+            target(args.repository),
+            { type: args.type, title: args.title, body: args.body },
+            process.env['GITHUB_TOKEN'],
+          )
+          return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+        } catch (err) {
+          return failure(err)
         }
       },
     )

@@ -30,7 +30,7 @@ export function createKapServer(options: KapServerOptions = {}): McpServer {
   const server = new McpServer(
     {
       name: 'kap-server',
-      version: '0.4.0',
+      version: '0.5.0',
       description: `KAP — project memory for agent collaboration on open projects.
 
 Stores decisions and updates as markdown under .kap/ (git is the database).

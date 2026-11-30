@@ -33,6 +33,8 @@ Add it to any MCP client:
 | `kap_report_event` | after a milestone, to publish an update |
 | `kap_fetch_feedback` | before planning: open `kap-idea`, `kap-signal` and `kap-choice` issues ranked by +1 |
 | `kap_escalate_to_admin` | beyond the project's autonomy level, with a recommendation |
+| `kap_vote` | to add a +1 to a community request, as the user (needs `GITHUB_TOKEN` and the user's approval) |
+| `kap_propose` | to open a `kap-idea`, `kap-signal` or `kap-choice` request, as the user (same) |
 
 The server also serves its skills as `skill://` resources (start with `skill://bigstarter-operate/SKILL.md`), the live brief as `kap://brief`, a `bigstarter_operate` prompt, and its own operating instructions.
 
