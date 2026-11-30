@@ -10,7 +10,8 @@ Every document, by who it is for.
 ## I want to understand the project
 
 - [architecture.md](./architecture.md): the architecture of record (GitHub-native MVP).
-- [concept.md](./concept.md): the product vision, including the autonomy dial (levels 0 to 3) and the escalation points.
+- [vision.md](./vision.md): **the frame of reference** (French): the idea, the invariants, who does what, how a volunteer's agent contributes, the trust model, the agent harness, the roadmap and what is still to verify.
+- [concept.md](./concept.md): the product origin, including the autonomy dial (levels 0 to 3) and the escalation points.
 - [research.md](./research.md): the stack research behind the early decisions. Some points are marked to verify.
 - Decisions with their reasoning: [`.kap/decisions/`](../.kap/decisions/).
 
