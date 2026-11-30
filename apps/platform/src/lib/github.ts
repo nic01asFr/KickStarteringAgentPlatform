@@ -1,3 +1,5 @@
+import { FEEDBACK_LABELS, toRequests } from './feedback'
+import type { RawIssue } from './feedback'
 const GITHUB_API = 'https://api.github.com'
 const TOKEN = process.env['NEXT_PUBLIC_GITHUB_TOKEN']
 
@@ -70,11 +72,7 @@ export interface ProjectDecision {
   confidence: number
 }
 
-export interface ProjectSignal {
-  title: string
-  votes: number
-  url: string
-}
+export type ProjectSignal = import('./feedback').CommunityRequest
 
 interface GitHubContentFile {
   content: string
@@ -249,17 +247,15 @@ export async function getProjectDecisions(owner: string, repo: string): Promise<
 
 export async function getProjectSignals(owner: string, repo: string): Promise<ProjectSignal[]> {
   try {
-    const res = await githubFetch(
-      `${GITHUB_API}/repos/${owner}/${repo}/issues?labels=kap-signal&state=open&per_page=20`
+    const pages = await Promise.all(
+      FEEDBACK_LABELS.map(async (label) => {
+        const res = await githubFetch(
+          `${GITHUB_API}/repos/${owner}/${repo}/issues?labels=${label}&state=open&per_page=50`
+        )
+        return res.ok ? ((await res.json()) as RawIssue[]) : []
+      })
     )
-    if (!res.ok) return []
-
-    const issues = (await res.json()) as GitHubIssue[]
-    return issues.map((issue) => ({
-      title: issue.title,
-      votes: issue.reactions['+1'] ?? 0,
-      url: issue.html_url,
-    }))
+    return toRequests(pages.flat())
   } catch {
     return []
   }
