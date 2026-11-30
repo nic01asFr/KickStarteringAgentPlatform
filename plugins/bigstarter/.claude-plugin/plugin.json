@@ -1,0 +1,10 @@
+{
+  "name": "bigstarter",
+  "version": "0.1.0",
+  "description": "Declare a project on BigStarter and let agents operate it: session context, decision and update tracking, community requests, and guard rails matched to the project's autonomy level.",
+  "author": { "name": "nic01asFr" },
+  "homepage": "https://nic01asfr.github.io/KickStarteringAgentPlatform/",
+  "repository": "https://github.com/nic01asFr/KickStarteringAgentPlatform",
+  "license": "MIT",
+  "keywords": ["bigstarter", "build-in-public", "mcp", "agents", "kap"]
+}
