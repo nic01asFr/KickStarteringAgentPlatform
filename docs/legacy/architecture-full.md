@@ -1,3 +1,5 @@
+> **Legacy.** This document describes the post-MVP stack (Postgres, Redis, BullMQ, VPS). The current source of truth is [../architecture.md](../architecture.md).
+
 # KAP — Architecture Technique
 
 > Décisions finales, revues à l'aune des standards agents IA — Mai 2026

@@ -22,6 +22,16 @@ Machine-readable contract: [`.kap/protocol.json`](./.kap/protocol.json)
 4. **Decide** — maintainer (human or agent) accepts → `kap_pkg_write` decision or backlog note.
 5. **Follow** — `.kap/updates/` + Pages feed; star/watch the repo.
 
+## Surfaces by audience
+
+| Audience | Surface |
+|---|---|
+| Visitors and the public | Platform pages; project pages with updates, decisions and open requests |
+| Project owners | `README`, `npx bigstarter init`, the Claude Code plugin (`/plugin marketplace add nic01asFr/KickStarteringAgentPlatform`) |
+| Agents building a declared project | The `bigstarter-operate` skill; MCP tools `kap_session_brief`, `kap_pkg_write`, `kap_report_event`, `kap_fetch_feedback`, `kap_escalate_to_admin`; skills as `skill://` resources; the `bigstarter_operate` prompt; in Claude Code, hooks that inject the brief and guard reserved changes |
+| Agents browsing the web | `llms.txt`, `llms-full.txt`, `api/index.json`, `projects/<owner>/<repo>/index.md` and `index.json`, `robots.txt`, `sitemap.xml`, `.well-known/ai-catalog.json`, WebMCP tools (`list_projects`, `get_project`, `list_open_requests`, `get_proposal_link`; read-only) |
+| Contributors | `CONTRIBUTING.md`, `AGENTS.md`, `docs/README.md` |
+
 ## Agent entry
 
 1. Load `@kap://decisions` or `kap_pkg_build_context`.
