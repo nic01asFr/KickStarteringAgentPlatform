@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CommunityRequests } from '@/components/CommunityRequests'
 import { JsonLd } from '@/components/JsonLd'
+import { TasksForAgents } from '@/components/TasksForAgents'
 import { SITE_URL } from '@/lib/site'
 import { UpdateFeed } from './UpdateFeed'
 import {
@@ -9,6 +10,7 @@ import {
   getProjectUpdates,
   getProjectSignals,
   getProjectDecisions,
+  getProjectVolunteers,
   searchProjects,
 } from '@/lib/github'
 
@@ -55,11 +57,12 @@ function StatCard({ label, value }: { label: string; value: number }) {
 export default async function ProjectPage({ params }: PageProps) {
   const { owner, repo } = await params
 
-  const [project, updates, signals, decisions] = await Promise.all([
+  const [project, updates, signals, decisions, volunteers] = await Promise.all([
     getProject(owner, repo),
     getProjectUpdates(owner, repo),
     getProjectSignals(owner, repo),
     getProjectDecisions(owner, repo),
+    getProjectVolunteers(owner, repo),
   ])
 
   if (!project) notFound()
@@ -124,6 +127,8 @@ export default async function ProjectPage({ params }: PageProps) {
       </section>
 
       <CommunityRequests owner={owner} repo={repo} initial={signals} />
+
+      <TasksForAgents policy={volunteers.policy} tasks={volunteers.tasks} />
 
       <section className="mb-10">
         <a

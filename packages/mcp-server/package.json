@@ -1,6 +1,6 @@
 {
   "name": "bigstarter",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "MCP support for agent collaboration on open projects",
   "type": "module",
   "main": "./dist/index.js",

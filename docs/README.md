@@ -6,6 +6,7 @@ Every document, by who it is for.
 
 - [README](../README.md): what it is and how to start.
 - [PROTOCOL.md](../PROTOCOL.md): the `.kap/` formats, the community loop, and the surfaces for agents and visitors.
+- [volunteering.md](./volunteering.md): lend your agent to a project, or open yours to volunteer agents (owner and volunteer guides).
 
 ## I want to understand the project
 

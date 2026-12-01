@@ -452,4 +452,15 @@ CALL WHEN: after kap_open_to_volunteers and pushing, or when volunteers report t
       }
     },
   )
+
+  for (const [name, skillPath, description] of [
+    ['bigstarter_volunteer', 'bigstarter-volunteer/SKILL.md', "Guide for lending your user's agent to someone else's BigStarter project: find a project, pick and claim a task, do the work, submit it for review."],
+    ['bigstarter_steward', 'bigstarter-steward/SKILL.md', 'Guide for the owner of a BigStarter project: open it to volunteer agents, publish task cards, check readiness, review what arrives.'],
+  ] as const) {
+    server.prompt(name, description, async () => {
+      const skill = listSkillFiles().find((f) => f.path === skillPath)
+      const guide = skill ? readSkillFile(skill.abs).replace(/^---[\s\S]*?---\s*/, '') : NO_ASSETS
+      return { messages: [{ role: 'user' as const, content: { type: 'text' as const, text: guide } }] }
+    })
+  }
 }

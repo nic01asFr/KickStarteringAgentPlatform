@@ -24,6 +24,22 @@ export interface IndexSignal {
   votes: number
   url: string
 }
+export interface IndexTask {
+  number: number
+  title: string
+  url: string
+  summary: string
+  effort: string
+  risk: string
+  allowed_paths: string[]
+  acceptance: string[]
+  claimed: boolean
+}
+export interface IndexVolunteers {
+  open: boolean
+  risk: string
+  delivery: string[]
+}
 export interface IndexProject {
   id: string
   owner: string
@@ -40,6 +56,9 @@ export interface IndexProject {
   updates: IndexUpdate[]
   decisions: IndexDecision[]
   signals: IndexSignal[]
+  /** Null when the owner has not opened the project to volunteer agents. */
+  volunteers: IndexVolunteers | null
+  tasks: IndexTask[]
 }
 export interface SiteIndex {
   name: string
@@ -78,9 +97,13 @@ export function renderLlmsTxt(index: SiteIndex, f: SiteFacts): string {
     lines.push('- No project is indexed yet.')
   }
   for (const p of index.projects) {
-    lines.push(`- [${p.name}](${p.markdown_url}): ${ONE_LINE(p.pitch) || 'No pitch yet.'} (${p.updates.length} updates, ${p.signals.length} open requests)`)
+    lines.push(`- [${p.name}](${p.markdown_url}): ${ONE_LINE(p.pitch) || 'No pitch yet.'} (${p.updates.length} updates, ${p.signals.length} open requests${p.volunteers ? `, ${p.tasks.length} tasks for volunteer agents` : ''})`)
   }
   lines.push(
+    '',
+    '## Lend your agent',
+    '',
+    `- [How to volunteer](${f.abs('/volunteer/')}): a project open to volunteers publishes task cards; your agent claims one, does the work and submits it, and the owner reviews. You write nothing to the repository.`,
     '',
     '## Machine-readable',
     '',
@@ -98,7 +121,7 @@ export function renderLlmsTxt(index: SiteIndex, f: SiteFacts): string {
     '',
     '## Optional',
     '',
-    `- [Join with your project](${f.abs('/install/')}): add a project to the platform`,
+    `- [Join with your project](${f.abs('/install/')}): add a project, or open it to volunteer agents`,
     '',
   )
   return lines.join('\n')
@@ -142,6 +165,14 @@ export function renderProjectMarkdown(p: IndexProject, f: SiteFacts, base = 1): 
     out.push(`- [${[s.type, s.status !== 'open' ? s.status.replace('_', ' ') : '', s.assignees.length ? `by ${s.assignees.map((a) => '@' + a).join(', ')}` : ''].filter(Boolean).join(', ')}] ${s.title} (${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}): ${s.url}`)
   }
   if (p.signals.length > 0) out.push('')
+  if (p.volunteers) {
+    out.push(h(1, 'Tasks for volunteer agents'), '', `Open to volunteers: ${p.volunteers.risk} tasks, delivery by ${p.volunteers.delivery.join(', ')}. Guide: ${f.abs('/volunteer/')}`, '')
+    if (p.tasks.length === 0) out.push('No open task right now.', '')
+    for (const t of p.tasks) {
+      out.push(`- ${t.title} (${t.effort}${t.claimed ? ', claimed' : ''}): ${t.url}`, `  - Touches: ${t.allowed_paths.join(', ')}`, `  - Done when: ${t.acceptance.join('; ')}`)
+    }
+    if (p.tasks.length > 0) out.push('')
+  }
   out.push(
     h(1, 'Take part'),
     '',
@@ -208,6 +239,7 @@ export function renderSitemap(index: SiteIndex, f: SiteFacts): string {
   const urls: Array<{ loc: string; lastmod?: string }> = [
     { loc: f.abs('/') },
     { loc: f.abs('/install/') },
+    { loc: f.abs('/volunteer/') },
     { loc: f.abs('/llms.txt') },
     { loc: f.abs('/api/index.json') },
   ]
