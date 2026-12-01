@@ -24,7 +24,7 @@ export function parseRepo(value: string): RepoRef {
   return { owner: m[1], repo: m[2] }
 }
 
-function headers(token: string): Record<string, string> {
+export function headers(token: string): Record<string, string> {
   return {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${token}`,
@@ -34,7 +34,7 @@ function headers(token: string): Record<string, string> {
   }
 }
 
-function need(token: string | undefined): string {
+export function need(token: string | undefined): string {
   if (!token) {
     throw new ActionError(
       'No GitHub token. Set GITHUB_TOKEN in the environment of the MCP server (for example the output of `gh auth token`). It is used only to act as you, on your request.',
@@ -43,7 +43,7 @@ function need(token: string | undefined): string {
   return token
 }
 
-async function explain(res: Response, what: string): Promise<never> {
+export async function explain(res: Response, what: string): Promise<never> {
   if (res.status === 401) throw new ActionError('GitHub rejected the token (expired or revoked).')
   if (res.status === 403) throw new ActionError(`GitHub refused ${what} (missing permission, or a rate limit).`)
   if (res.status === 404) throw new ActionError(`Not found, or the token cannot see it: ${what}.`)
@@ -60,7 +60,7 @@ export interface VoteResult {
   url: string
 }
 
-interface IssueJson {
+export interface IssueJson {
   number: number
   title: string
   html_url: string
@@ -70,7 +70,7 @@ interface IssueJson {
   reactions?: { '+1'?: number }
 }
 
-const labelNames = (i: IssueJson): string[] => i.labels.map((l) => (typeof l === 'string' ? l : l.name))
+export const labelNames = (i: IssueJson): string[] => i.labels.map((l) => (typeof l === 'string' ? l : l.name))
 
 export async function voteOnRequest(
   repo: RepoRef,
@@ -196,7 +196,7 @@ export function withStatus(names: string[], status: RequestStatus): string[] {
   return status === 'open' ? kept : [...kept, STATUS_LABELS[status]]
 }
 
-async function whoAmI(token: string, fetchImpl: typeof fetch): Promise<string> {
+export async function whoAmI(token: string, fetchImpl: typeof fetch): Promise<string> {
   const res = await fetchImpl('https://api.github.com/user', { headers: headers(token), signal: AbortSignal.timeout(10000) })
   if (!res.ok) return explain(res, 'reading your GitHub identity')
   return ((await res.json()) as { login: string }).login
@@ -208,8 +208,8 @@ async function loadRequest(repo: RepoRef, n: number, token: string, fetchImpl: t
   if (!res.ok) return explain(res, `issue #${n} of ${repo.owner}/${repo.repo}`)
   const issue = (await res.json()) as IssueJson & { assignees?: Array<{ login: string }> }
   if (issue.pull_request) throw new ActionError(`#${n} is a pull request, not a community request.`)
-  if (!FEEDBACK_LABELS.some((l) => labelNames(issue).includes(l))) {
-    throw new ActionError(`#${n} has none of the labels ${FEEDBACK_LABELS.join(', ')}: it is not a BigStarter request.`)
+  if (![...FEEDBACK_LABELS, 'kap-agent-ready'].some((l) => labelNames(issue).includes(l))) {
+    throw new ActionError(`#${n} has none of the labels ${FEEDBACK_LABELS.join(', ')}, kap-agent-ready: it is not a BigStarter request or task.`)
   }
   return { issue, base }
 }

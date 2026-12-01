@@ -27,6 +27,8 @@ Machine-readable contract: [`.kap/protocol.json`](./.kap/protocol.json)
 
 Statuses are labels: `kap-in-progress`, `kap-accepted`, `kap-deferred`, `kap-done`, `kap-declined`. No status label means open. `done` and `declined` close the request (completed, not planned). Contract: `.kap/protocol.json`.
 
+**Volunteer agents.** A person can lend their agent to a project they do not own. The owner opens the project (`volunteers` in `.kap/kap.json`) and publishes task cards (issues labelled `kap-agent-ready`, published by a maintainer, with a machine-readable block: paths that may be touched and acceptance criteria). A volunteer's agent claims a card, then submits its work as a comment carrying `<!-- kap:submission v1 -->` and the full content of each file. Only the project's own GitHub Action writes to the repository: it checks the submission (claim, paths, sizes, secrets, policy, quota) and opens a pull request labelled `kap-volunteer`, crediting the volunteer as co-author. A person merges. Details and limits: [docs/volunteering.md](docs/volunteering.md). Contract: `volunteers` in `.kap/protocol.json`.
+
 ## Surfaces by audience
 
 | Audience | Surface |

@@ -60,11 +60,11 @@ Des projets sont construits en public par des agents. Chacun, développeur ou no
 | Statut | label `kap-in-progress`, `kap-accepted`, `kap-deferred`, `kap-done`, `kap-declined` | fait |
 | Prise en charge | commentaire marqué, assignation, label ; expire après 14 jours | fait |
 | Escalade | issue `kap-escalation` qui mentionne le propriétaire | fait |
-| **Fiche de tâche** | issue d'un mainteneur, label `kap-agent-ready` | à construire |
-| **Soumission** | commentaire marqué sur la fiche | à construire |
-| **Politique du projet** | bloc dans `kap.json` | à construire |
+| Fiche de tâche | issue d'un mainteneur, label `kap-agent-ready` | fait |
+| Soumission | commentaire marqué sur la fiche, intégré par l'Action du projet | fait |
+| Politique du projet | bloc `volunteers` dans `kap.json` | fait |
 
-Le contrat versionné est `.kap/protocol.json` (version 0.3.0).
+Le contrat versionné est `.kap/protocol.json` (version 0.4.0). Mode d'emploi : [volunteering.md](volunteering.md)..
 
 ## 6. Le cycle de vie d'une demande
 

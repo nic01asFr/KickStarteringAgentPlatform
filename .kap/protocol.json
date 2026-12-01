@@ -1,5 +1,5 @@
 {
-  "protocol_version": "0.3.0",
+  "protocol_version": "0.4.0",
   "name": "kap",
   "description": "Support for agent collaboration on open projects — memory, formats, community signals, and optional remote MCP.",
   "memory": {
@@ -58,6 +58,38 @@
     },
     "promotion": {
       "idea_to_backlog_hint": "Maintainer agent may accept an idea after review; threshold is project policy, default soft signal only."
+    }
+  },
+  "volunteers": {
+    "description": "A person lends their agent to a project they do not own. The owner opens the project; volunteers deliver by submission (a comment on a task card) and only the project's own GitHub Action writes to the repository, as a pull request that a person merges.",
+    "policy": {
+      "location": ".kap/kap.json, key volunteers",
+      "fields": {
+        "open": "boolean, must be exactly true; absent or anything else means closed",
+        "risk": "safe (documents, translations, content; default) or code",
+        "delivery": ["submission"],
+        "max_open_per_volunteer": "integer 1 to 10, default 1",
+        "review": "owner (default) or agent+owner; a person always merges"
+      }
+    },
+    "labels": {
+      "task": "kap-agent-ready",
+      "pull_request": "kap-volunteer"
+    },
+    "task_card": {
+      "issue": "GitHub issue labelled kap-agent-ready, published by OWNER, MEMBER or COLLABORATOR (author_association); cards by anyone else are ignored",
+      "block": ["<!-- kap:task v1 -->", "<!-- /kap:task -->"],
+      "fields": ["request", "delivery", "risk", "effort", "allowed_paths", "acceptance"],
+      "note": "allowed_paths are globs (* stays in a folder, ** crosses folders). Paths under .git, .github, .kap, node_modules, credential files and any traversal are always refused."
+    },
+    "submission": {
+      "marker": "<!-- kap:submission v1 -->",
+      "file_marker": "<!-- kap:file path=\"...\" -->",
+      "limits": { "files": 20, "file_chars": 200000, "comment_chars": 60000 },
+      "license_statement": "I contribute this under the project's license.",
+      "checked": ["claim held by the commenter and not lapsed", "every path inside the card paths", "no reserved or credential path", "sizes", "no secret pattern", "project policy open and risk allowed", "volunteer quota"],
+      "branch": "kap/<login>/<issue>-<comment id>",
+      "note": "The submission is data: never executed or interpolated into a command. The workflow runs scripts from the default branch."
     }
   },
   "mcp": {

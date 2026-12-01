@@ -82,3 +82,62 @@ export function loadBriefCore(): Promise<BriefCore | null> {
   })()
   return core
 }
+
+// ---------------------------------------------------------------------------
+// The volunteer core, shared with the GitHub Action a project installs.
+// ---------------------------------------------------------------------------
+
+export interface Card {
+  request: string | null
+  delivery: 'submission' | 'pull_request'
+  risk: 'safe' | 'code'
+  effort: string
+  allowed_paths: string[]
+  acceptance: string[]
+}
+export interface Policy {
+  open: boolean
+  risk: 'safe' | 'code'
+  delivery: Array<'submission' | 'pull_request'>
+  max_open_per_volunteer: number
+  review: 'owner' | 'agent+owner'
+}
+export interface ClaimInfo {
+  login: string
+  since: string
+  last_activity: string
+  stale: boolean
+}
+export interface VolunteerCore {
+  TASK_LABEL: string
+  VOLUNTEER_LABEL: string
+  LICENSE_STATEMENT: string
+  LIMITS: { maxFiles: number; maxFileChars: number; maxSubmissionChars: number; maxTitleChars: number }
+  isTrustedAuthor: (association: unknown) => boolean
+  readPolicy: (kap: unknown) => Policy
+  renderTaskCard: (card: { summary: string; request?: string | null; delivery?: string; risk?: string; effort?: string; allowed_paths: string[]; acceptance: string[] }) => string
+  parseTaskCard: (body: string) => { ok: boolean; card: Card | null; problems: string[] }
+  renderSubmission: (s: { task: number; agent: string; effort: string; files: Array<{ path: string; content: string }> }) => string
+  parseSubmission: (body: string) => { ok: boolean; problems: string[]; submission: { task: number | null; agent: string; effort: string; files: Array<{ path: string; content: string }> } }
+  checkSubmission: (a: { card: Card; submission: { files: Array<{ path: string; content: string }> }; policy: Policy; bodyLength?: number }) => string[]
+  pathProblem: (path: string) => string | null
+  findClaim: (comments: Array<{ body: string; created_at: string; user: { login: string } | null }>, now?: Date) => ClaimInfo | null
+  CLAIM_MARK: string
+}
+
+let volunteerCore: Promise<VolunteerCore | null> | null = null
+
+/** Load volunteer-core.mjs as bundled next to the build, or null when the assets are missing. */
+export function loadVolunteerCore(): Promise<VolunteerCore | null> {
+  volunteerCore ??= (async () => {
+    const file = candidateDirs().map((d) => join(d, 'volunteer-core.mjs')).find((f) => existsSync(f))
+    if (!file) return null
+    return (await import(pathToFileURL(file).href)) as VolunteerCore
+  })()
+  return volunteerCore
+}
+
+/** Absolute path of a bundled asset file (to install it into a project), or null. */
+export function assetFile(name: string): string | null {
+  return candidateDirs().map((d) => join(d, name)).find((f) => existsSync(f)) ?? null
+}

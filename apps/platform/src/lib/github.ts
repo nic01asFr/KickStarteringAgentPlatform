@@ -1,5 +1,7 @@
 import { FEEDBACK_LABELS, toRequests } from './feedback'
 import type { RawIssue } from './feedback'
+import { readVolunteerPolicy, toTasks } from './volunteers'
+import type { ProjectTask, RawTaskIssue, VolunteerPolicy } from './volunteers'
 const GITHUB_API = 'https://api.github.com'
 const TOKEN = process.env['NEXT_PUBLIC_GITHUB_TOKEN']
 
@@ -258,5 +260,21 @@ export async function getProjectSignals(owner: string, repo: string): Promise<Pr
     return toRequests(pages.flat())
   } catch {
     return []
+  }
+}
+
+/** The volunteer policy of a project and its open task cards (empty when the owner has not opened it). */
+export async function getProjectVolunteers(owner: string, repo: string): Promise<{ policy: VolunteerPolicy | null; tasks: ProjectTask[] }> {
+  try {
+    const res = await githubFetch(`${GITHUB_API}/repos/${owner}/${repo}/contents/.kap/kap.json`)
+    if (!res.ok) return { policy: null, tasks: [] }
+    const file = (await res.json()) as GitHubContentFile
+    const policy = file.encoding === 'base64' ? readVolunteerPolicy(JSON.parse(decodeBase64(file.content))) : null
+    if (!policy) return { policy: null, tasks: [] }
+    const issues = await githubFetch(`${GITHUB_API}/repos/${owner}/${repo}/issues?labels=kap-agent-ready&state=open&per_page=50`)
+    const tasks = issues.ok ? toTasks((await issues.json()) as RawTaskIssue[]).filter((x) => policy.risk === 'code' || x.risk === 'safe') : []
+    return { policy, tasks }
+  } catch {
+    return { policy: null, tasks: [] }
   }
 }

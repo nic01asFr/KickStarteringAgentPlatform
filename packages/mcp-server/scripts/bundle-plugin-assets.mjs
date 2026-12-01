@@ -16,5 +16,5 @@ if (!existsSync(plugin)) {
 mkdirSync(dist, { recursive: true })
 rmSync(join(dist, 'skills'), { recursive: true, force: true })
 cpSync(join(plugin, 'skills'), join(dist, 'skills'), { recursive: true })
-cpSync(join(plugin, 'scripts', 'brief-core.mjs'), join(dist, 'brief-core.mjs'))
-console.log('[bundle-plugin-assets] skills and brief-core.mjs copied to dist/')
+for (const f of ['brief-core.mjs', 'volunteer-core.mjs', 'integrate.mjs']) cpSync(join(plugin, 'scripts', f), join(dist, f))
+console.log('[bundle-plugin-assets] skills, brief-core.mjs, volunteer-core.mjs and integrate.mjs copied to dist/')

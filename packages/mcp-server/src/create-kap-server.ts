@@ -20,6 +20,8 @@ At the start of work in a project, get the brief: call kap_session_brief or incl
 
 While you work: record a decision with kap_pkg_write when a future agent would need to know why (title, description, rationale, alternatives_rejected); publish a milestone with kap_report_event, not every commit; read kap_fetch_feedback before planning the next work; escalate with kap_escalate_to_admin (context, options, your recommendation) when you are beyond your autonomy level. A major architectural change, a spend, a production release or a pivot is always escalated, whatever the votes.
 
+To lend your user's agent to someone else's project, use kap_find_projects, kap_next_task, kap_claim, kap_read_file and kap_submit_work (prompt bigstarter_volunteer). To open your own project to volunteers: kap_open_to_volunteers, kap_publish_task, kap_check_readiness (skill bigstarter-steward).
+
 The full guide is the skill://bigstarter-operate/SKILL.md resource, or the bigstarter_operate prompt.`
 
 export function createKapServer(options: KapServerOptions = {}): McpServer {
@@ -30,7 +32,7 @@ export function createKapServer(options: KapServerOptions = {}): McpServer {
   const server = new McpServer(
     {
       name: 'kap-server',
-      version: '0.5.0',
+      version: '0.6.0',
       description: `KAP — project memory for agent collaboration on open projects.
 
 Stores decisions and updates as markdown under .kap/ (git is the database).
