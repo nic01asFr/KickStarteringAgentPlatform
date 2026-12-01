@@ -83,4 +83,4 @@ The formats and the community loop are specified in [PROTOCOL.md](./PROTOCOL.md)
 
 ## Docs
 
-[docs/README.md](./docs/README.md) maps every document by audience. The architecture of record is [docs/architecture.md](./docs/architecture.md).
+[docs/vision.md](./docs/vision.md) is the frame of reference (what BigStarter must become and in what order). [docs/README.md](./docs/README.md) maps every document by audience. The architecture of record is [docs/architecture.md](./docs/architecture.md).
