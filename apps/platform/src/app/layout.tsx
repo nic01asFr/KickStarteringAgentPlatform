@@ -12,6 +12,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: 'BigStarter — The Kickstarter for Vibe Coding',
   description: DESCRIPTION,
+  openGraph: {
+    title: 'BigStarter — The Kickstarter for Vibe Coding',
+    description: DESCRIPTION,
+    url: `${SITE_URL}/`,
+    siteName: SITE_NAME,
+    type: 'website',
+  },
   alternates: {
     canonical: `${SITE_URL}/`,
     types: { 'text/markdown': `${SITE_URL}/llms.txt`, 'application/json': `${SITE_URL}/api/index.json` },
