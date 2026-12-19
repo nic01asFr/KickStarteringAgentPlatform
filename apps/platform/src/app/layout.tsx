@@ -34,6 +34,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <WebMcp />
         {children}
+        {/* Couche commune des vitrines nic01asFr : bandeau vers le hub, « In the same set », JSON-LD. */}
+        <script src="https://nic01asfr.github.io/reseau.js" data-projet="kickstarteringagentplatform" defer />
       </body>
     </html>
   )
